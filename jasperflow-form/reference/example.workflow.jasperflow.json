@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "workflow",
   "name": "Equipment Request Approval",
-  "description": "Routes example.jasperflow.json: the supervisor approves every request; anything over $500 also goes to Finance.",
+  "description": "Routes example.jasperflow.json: the supervisor approves every request; anything over $500 also goes to Finance, who can approve from the email. Uses the templates in example.email-template.jasperflow.json.",
   "definition": {
     "nodes": [
       { "id": "start", "type": "start", "label": "Submitted", "position": { "x": 260, "y": 40 } },
@@ -20,9 +20,17 @@
       {
         "id": "finance", "type": "approval", "label": "Finance",
         "assignment": { "mode": "group", "groupName": "Finance" },
+        "emailTemplateKey": "tpl_equipment_finance_review",
+        "emailDecision": true,
+        "dueInHours": 48,
         "position": { "x": 60, "y": 400 }
       },
-      { "id": "approved", "type": "end", "label": "Approved", "end": { "outcome": "approved", "notifySubmitter": true }, "position": { "x": 260, "y": 520 } },
+      {
+        "id": "tell_submitter", "type": "notify", "label": "Tell the submitter",
+        "notify": { "to": "submitter", "templateKey": "tpl_equipment_approved", "emailCode": "MCEM" },
+        "position": { "x": 260, "y": 520 }
+      },
+      { "id": "approved", "type": "end", "label": "Approved", "end": { "outcome": "approved", "notifySubmitter": false }, "position": { "x": 260, "y": 640 } },
       { "id": "declined", "type": "end", "label": "Declined", "end": { "outcome": "rejected", "notifySubmitter": true }, "position": { "x": 500, "y": 400 } }
     ],
     "edges": [
@@ -30,9 +38,10 @@
       { "id": "e_sup_ok", "source": "supervisor", "target": "over_500", "branch": "default" },
       { "id": "e_sup_no", "source": "supervisor", "target": "declined", "branch": "reject" },
       { "id": "e_big", "source": "over_500", "target": "finance", "branch": "true" },
-      { "id": "e_small", "source": "over_500", "target": "approved", "branch": "false" },
-      { "id": "e_fin_ok", "source": "finance", "target": "approved", "branch": "default" },
-      { "id": "e_fin_no", "source": "finance", "target": "declined", "branch": "reject" }
+      { "id": "e_small", "source": "over_500", "target": "tell_submitter", "branch": "false" },
+      { "id": "e_fin_ok", "source": "finance", "target": "tell_submitter", "branch": "default" },
+      { "id": "e_fin_no", "source": "finance", "target": "declined", "branch": "reject" },
+      { "id": "e_told", "source": "tell_submitter", "target": "approved", "branch": "default" }
     ],
     "settings": {}
   }
