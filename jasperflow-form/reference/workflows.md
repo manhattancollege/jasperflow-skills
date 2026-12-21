@@ -178,6 +178,18 @@ The BDM application and index mapping come from the form's BDM settings in the a
 - `auto_action`: Banner writes, procedures and webhooks need a connection, an
   allow-list and tested SQL. Don't write one. Mention in your summary if the process
   needs it (e.g. "write each approved day to GZRTMTY").
+  - A table step can **Insert, Update or Delete** rows (JasperFlow v0.106.0). If the
+    process removes rows (cancelling a request deletes its days from a custom table),
+    say so in your summary and leave it to the builder. In the app, a Delete:
+    - names the table with its schema;
+    - matches rows on columns that must all have a value;
+    - writes nothing;
+    - removes at most a set number of rows (default 1). If more rows match, nothing is
+      deleted.
+  - A Delete needs a DELETE allow-list entry for that one TABLE, even on a connection
+    that trusts Oracle grants. It is only for custom tables (e.g. `MANHATTAN.…`), never
+    for a Banner-delivered schema (SATURN, GENERAL, …). Changes to Banner's own tables
+    go through a DBA-written package (a procedure step) instead.
 - `startOptions.allowAttachments`: set it only when the user wants supporting documents.
 
 ## Edges
