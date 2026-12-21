@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "kind": "emailTemplates",
+  "templates": [
+    {
+      "key": "tpl_equipment_finance_review",
+      "name": "Equipment request: Finance review",
+      "description": "Assignment email for the Finance step of the Equipment Request workflow (requests over $500).",
+      "subject": "Finance review: {{submitterName}}'s equipment request ({{field.equipment_type}})",
+      "body": "Hello {{approverName}},\n\n{{submitterName}} has requested equipment costing more than $500, and their supervisor has approved it. It now needs a Finance review on the \"{{stepLabel}}\" step{{dueClause}}.\n\nEquipment: {{field.equipment_type}}\nEstimated cost: ${{field.estimated_cost}}\nNeeded by: {{field.needed_by}}\n\nJustification:\n{{field.justification}}\n\nReview it in JasperFlow: {{link}}\n\nFinance Office · Manhattan University"
+    },
+    {
+      "key": "tpl_equipment_approved",
+      "name": "Equipment request approved",
+      "description": "Sent to the submitter by the Equipment Request workflow's notify step once every approval is in.",
+      "subject": "Your {{formName}} was approved",
+      "body": "Hello {{submitterName}},\n\nGood news: your request for a {{field.equipment_type}} has been approved. Your department will place the order, and we'll aim to have it to you by {{field.needed_by}}.\n\nView your request: {{requestLink}}\n\nFinance Office · Manhattan University"
+    }
+  ]
+}
